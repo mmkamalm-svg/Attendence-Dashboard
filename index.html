@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>আমার ডিউটি, হাজিরা ও ওভারটাইম ড্যাশবোর্ড</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #2563eb;
+            --bg: #eef2f6;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --success: #16a34a;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --purple: #7c3aed;
+            --teal: #0d9488;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Hind Siliguri', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            color: white;
+            padding: 20px 24px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.15);
+        }
+
+        header h1 {
+            font-size: 1.55rem;
+        }
+
+        .status-badge {
+            font-size: 0.88rem;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(4px);
+        }
+
+        .section-label {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 18px;
+            border-radius: 14px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--accent);
+        }
+
+        .card.ot { border-left-color: var(--success); }
+        .card.ot-money { border-left-color: #059669; }
+        .card.holiday-ot { border-left-color: var(--warning); }
+        .card.leave-total { border-left-color: var(--purple); }
+
+        .card h3 {
+            font-size: 0.95rem;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .card .value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .card .sub-value {
+            font-size: 0.88rem;
+            color: var(--muted);
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        .leave-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .leave-card {
+            background: var(--card);
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            border-top: 5px solid var(--accent);
+        }
+
+        .leave-card.sl { border-top-color: #e11d48; }
+        .leave-card.cl { border-top-color: #0284c7; }
+        .leave-card.el { border-top-color: #0d9488; }
+
+        .leave-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .leave-header h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .leave-quota {
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: #f1f5f9;
+            color: #334155;
+        }
+
+        .leave-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .stat-box {
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+        }
+
+        .stat-box span {
+            display: block;
+            font-size: 0.82rem;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .stat-box strong {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .taken-val { color: #dc2626; }
+        .rem-val { color: #16a34a; }
+        .rem-low { color: #d97706; }
+        .rem-zero { color: #dc2626; }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .sl .progress-fill { background: linear-gradient(90deg, #fb7185, #e11d48); }
+        .cl .progress-fill { background: linear-gradient(90deg, #38bdf8, #0284c7); }
+        .el .progress-fill { background: linear-gradient(90deg, #2dd4bf, #0d9488); }
+
+        .panel {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 14px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .panel h2 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        input, select {
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 1rem;
+            background: #fff;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 28px;
+        }
+
+        .checkbox-group input {
+            width: 18px;
+            height: 18px;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .btn {
+            border: none;
+            padding: 11px 22px;
+            border-radius: 10px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: #fff;
+            transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.06);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-save { background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%); }
+        .btn-update { background: linear-gradient(135deg, #16a34a 0%, #0d9488 100%); }
+        .btn-rate { background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%); }
+        .btn-cancel { background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); }
+        .btn-print { background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%); padding: 9px 16px; font-size: 0.92rem; }
+        .btn-edit { background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%); padding: 6px 12px; font-size: 0.85rem; border-radius: 8px; }
+        .btn-danger { background: linear-gradient(135deg, #ef4444 0%, #be123c 100%); padding: 6px 12px; font-size: 0.85rem; border-radius: 8px; }
+
+        .filter-pills {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .pill-btn {
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #334155;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.15s ease;
+        }
+
+        .pill-btn.active-all { background: linear-gradient(135deg, #334155, #0f172a); color: #fff; border-color: transparent; }
+        .pill-btn.active-sl { background: linear-gradient(135deg, #fb7185, #e11d48); color: #fff; border-color: transparent; }
+        .pill-btn.active-cl { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff; border-color: transparent; }
+        .pill-btn.active-el { background: linear-gradient(135deg, #2dd4bf, #0d9488); color: #fff; border-color: transparent; }
+
+        .leave-history-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 12px;
+        }
+
+        .leave-date-item {
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 12px 14px;
+            background: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .leave-date-item .d-main { font-weight: 700; font-size: 1rem; color: var(--primary); }
+        .leave-date-item .d-sub { font-size: 0.84rem; color: var(--muted); margin-top: 2px; }
+        .leave-date-item .d-note { font-size: 0.86rem; color: #334155; margin-top: 5px; }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .table-responsive { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.95rem;
+        }
+
+        th {
+            background: #f8fafc;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .badge {
+            padding: 4px 9px;
+            border-radius: 7px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .badge-duty { background: #dbeafe; color: #1e40af; }
+        .badge-holiday { background: #fef3c7; color: #92400e; }
+        .badge-sl { background: #ffe4e6; color: #be123c; }
+        .badge-cl { background: #e0f2fe; color: #0369a1; }
+        .badge-el { background: #ccfbf1; color: #0f766e; }
+        .badge-off { background: #e2e8f0; color: #334155; }
+
+        .action-btns { display: flex; gap: 7px; }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; padding: 0; }
+            .panel, .card, .leave-card, .leave-date-item { box-shadow: none; border: 1px solid #cbd5e1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div>
+            <h1>📊 ডিউটি, হাজিরা, ছুটি ও ওভারটাইম ড্যাশবোর্ড</h1>
+            <p style="font-size: 0.9rem; opacity: 0.9;">ব্যক্তিগত শিফট (General, A, B, C), SL/CL/EL ছুটি ও ওভারটাইম ঘণ্টা + টাকা ট্র্যাকার</p>
+        </div>
+        <div class="status-badge" id="dbStatus">🔄 ডাটাবেস কানেক্ট হচ্ছে...</div>
+    </header>
+
+    <!-- Duty & OT Summary -->
+    <div class="section-label">⏱️ মাসিক ডিউটি ও ওভারটাইম সামারি</div>
+    <div class="summary-grid">
+        <div class="card">
+            <h3>মোট ডিউটি দিন</h3>
+            <div class="value" id="totalDutyDays">0 দিন</div>
+        </div>
+        <div class="card ot">
+            <h3>মোট ওভারটাইম (ঘণ্টা)</h3>
+            <div class="value" id="totalOT">0 ঘণ্টা</div>
+            <div class="sub-value" id="holidayOTSub">শুক্রবার/সরকারি ছুটি: 0 ঘণ্টা</div>
+        </div>
+        <div class="card ot-money">
+            <h3>মোট ওভারটাইম টাকা</h3>
+            <div class="value" style="color:#059669;" id="totalOTMoney">৳ 0</div>
+            <div class="sub-value" id="otRateDisplay">রেট: ৳ 0 / ঘণ্টা</div>
+        </div>
+        <div class="card leave-total">
+            <h3>মাসের মোট ছুটি (SL+CL+EL)</h3>
+            <div class="value" id="totalLeavesTaken">0 দিন</div>
+        </div>
+    </div>
+
+    <!-- OT Rate Settings -->
+    <div class="panel no-print">
+        <h2>💰 ওভারটাইম রেট সেটিংস (টাকার হিসাব)</h2>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="otRateInput">সাধারণ প্রতি ঘণ্টার OT রেট (৳)</label>
+                <input type="number" id="otRateInput" min="0" step="0.5" value="0" placeholder="যেমন: 100">
+            </div>
+            <div class="form-group">
+                <label for="holidayMultiplierInput">শুক্রবার / সরকারি ছুটির OT গুণক</label>
+                <select id="holidayMultiplierInput">
+                    <option value="1">1x (সাধারণ রেটের সমান)</option>
+                    <option value="1.5">1.5x (দেড় গুণ)</option>
+                    <option value="2">2x (দ্বিগুণ)</option>
+                </select>
+            </div>
+            <div class="form-group" style="justify-content:flex-end;">
+                <button type="button" class="btn btn-rate" onclick="saveOtSettings()">💾 রেট সেভ করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leave Balance Cards (SL, CL, EL) -->
+    <div class="section-label">🏖️ বার্ষিক ছুটির হিসাব (কতদিন কাটিয়েছেন ও কতদিন বাকি আছে)</div>
+    <div class="leave-grid">
+        <div class="leave-card sl">
+            <div class="leave-header">
+                <h3>🩺 Sick Leave (SL)</h3>
+                <span class="leave-quota">মোট: ১২ দিন</span>
+            </div>
+            <div class="leave-stats">
+                <div class="stat-box">
+                    <span>কাটিয়েছেন</span>
+                    <strong class="taken-val" id="slTaken">0 দিন</strong>
+                </div>
+                <div class="stat-box">
+                    <span>বাকি আছে</span>
+                    <strong class="rem-val" id="slRemaining">12 দিন</strong>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="slBar" style="width: 0%;"></div>
+            </div>
+        </div>
+
+        <div class="leave-card cl">
+            <div class="leave-header">
+                <h3>📅 Casual Leave (CL)</h3>
+                <span class="leave-quota">মোট: ১২ দিন</span>
+            </div>
+            <div class="leave-stats">
+                <div class="stat-box">
+                    <span>কাটিয়েছেন</span>
+                    <strong class="taken-val" id="clTaken">0 দিন</strong>
+                </div>
+                <div class="stat-box">
+                    <span>বাকি আছে</span>
+                    <strong class="rem-val" id="clRemaining">12 দিন</strong>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="clBar" style="width: 0%;"></div>
+            </div>
+        </div>
+
+        <div class="leave-card el">
+            <div class="leave-header">
+                <h3>✈️ Earned Leave (EL)</h3>
+                <span class="leave-quota">মোট: ১৮ দিন</span>
+            </div>
+            <div class="leave-stats">
+                <div class="stat-box">
+                    <span>কাটিয়েছেন</span>
+                    <strong class="taken-val" id="elTaken">0 দিন</strong>
+                </div>
+                <div class="stat-box">
+                    <span>বাকি আছে</span>
+                    <strong class="rem-val" id="elRemaining">18 দিন</strong>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="elBar" style="width: 0%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- All Leave Dates in One Place -->
+    <div class="panel">
+        <div class="table-header">
+            <h2 style="margin:0; padding:0; border:none;">📌 কোন তারিখে কোন ছুটি কাটিয়েছেন (এক নজরে)</h2>
+            <div class="filter-pills no-print">
+                <button type="button" class="pill-btn active-all" id="filter-ALL" onclick="setLeaveFilter('ALL')">সব ছুটি</button>
+                <button type="button" class="pill-btn" id="filter-SL" onclick="setLeaveFilter('SL')">SL</button>
+                <button type="button" class="pill-btn" id="filter-CL" onclick="setLeaveFilter('CL')">CL</button>
+                <button type="button" class="pill-btn" id="filter-EL" onclick="setLeaveFilter('EL')">EL</button>
+            </div>
+        </div>
+        <div id="leaveDatesContainer" class="leave-history-grid"></div>
+    </div>
+
+    <!-- Data Entry Form -->
+    <div class="panel no-print">
+        <h2 id="formTitle">➕ নতুন ডিউটি / ছুটির এন্ট্রি দিন</h2>
+        <form id="dutyForm">
+            <input type="hidden" id="editId">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="date">তারিখ (Present Date)</label>
+                    <input type="date" id="date" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="status">স্ট্যাটাস</label>
+                    <select id="status" onchange="toggleInputs()">
+                        <option value="Present">ডিউটি (Present)</option>
+                        <option value="Leave">ছুটি (Leave)</option>
+                        <option value="Weekly Off">সাপ্তাহিক ছুটি (No Duty)</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="leaveTypeGroup" style="display:none;">
+                    <label for="leaveType">ছুটির ধরন</label>
+                    <select id="leaveType">
+                        <option value="SL">SL - Sick Leave (১২ দিন)</option>
+                        <option value="CL">CL - Casual Leave (১২ দিন)</option>
+                        <option value="EL">EL - Earned Leave (১৮ দিন)</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="shiftGroup">
+                    <label for="shift">ডিউটি শিফট</label>
+                    <select id="shift" onchange="setDefaultShiftTimes()">
+                        <option value="General">General (8 AM - 5 PM)</option>
+                        <option value="A">A Shift (6 AM - 2 PM)</option>
+                        <option value="B">B Shift (2 PM - 10 PM)</option>
+                        <option value="C">C Shift (10 PM - Next Day 6 AM)</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="inTimeGroup">
+                    <label for="inTime">ইন টাইম (In Time)</label>
+                    <input type="time" id="inTime" value="08:00">
+                </div>
+
+                <div class="form-group" id="outTimeGroup">
+                    <label for="outTime">আউট টাইম (Out Time)</label>
+                    <input type="time" id="outTime" value="17:00">
+                </div>
+
+                <div class="checkbox-group" id="holidayCheckGroup">
+                    <input type="checkbox" id="isHoliday">
+                    <label for="isHoliday" style="margin:0;">শুক্রবার / সরকারি ছুটি (পূর্ণ সময় OT)</label>
+                </div>
+
+                <div class="form-group">
+                    <label for="note">মন্তব্য (ঐচ্ছিক)</label>
+                    <input type="text" id="note" placeholder="যেমন: জ্বর / ব্যক্তিগত কাজ / ভ্রমণ">
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button type="submit" class="btn btn-save" id="submitBtn">💾 সেভ করুন</button>
+                <button type="button" class="btn btn-cancel" id="cancelEditBtn" style="display:none;" onclick="resetForm()">✖ বাতিল করুন</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Records Table -->
+    <div class="panel">
+        <div class="table-header">
+            <h2>📋 মাসিক হাজিরা, ছুটি ও ওভারটাইম রিপোর্ট</h2>
+            <div class="no-print" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                <input type="month" id="monthFilter" onchange="renderDashboard()">
+                <button class="btn btn-print" onclick="window.print()">🖨️ প্রিন্ট রিপোর্ট</button>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>তারিখ ও বার</th>
+                        <th>ধরন / শিফট / ছুটি</th>
+                        <th>সময় (In - Out)</th>
+                        <th>মোট কাজ</th>
+                        <th>ওভারটাইম (ঘণ্টা)</th>
+                        <th>OT টাকা</th>
+                        <th>মন্তব্য</th>
+                        <th class="no-print">অ্যাকশন</th>
+                    </tr>
+                </thead>
+                <tbody id="recordsBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, push, onValue, remove, update, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCXarmmUOy-F3JgeFDiXix3gcwcU674Eno",
+        authDomain: "my-duty-dashboard.firebaseapp.com",
+        databaseURL: "https://my-duty-dashboard-default-rtdb.firebaseio.com",
+        projectId: "my-duty-dashboard",
+        storageBucket: "my-duty-dashboard.firebasestorage.app",
+        messagingSenderId: "953370825233",
+        appId: "1:953370825233:web:da2b5934e304511a2d17b0",
+        measurementId: "G-NNTLY6STBD"
+    };
+
+    const LEAVE_QUOTA = { SL: 12, CL: 12, EL: 18 };
+    const dayNames = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const attendanceRef = ref(db, 'my_duty_records');
+    const settingsRef = ref(db, 'my_duty_settings');
+
+    let allRecords = [];
+    let currentLeaveFilter = 'ALL';
+    let otSettings = { ratePerHour: 0, holidayMultiplier: 1 };
+
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+
+    document.getElementById('date').value = `${yyyy}-${mm}-${dd}`;
+    document.getElementById('monthFilter').value = `${yyyy}-${mm}`;
+    checkFriday(`${yyyy}-${mm}-${dd}`);
+
+    document.getElementById('date').addEventListener('change', (e) => {
+        checkFriday(e.target.value);
+    });
+
+    function getDayNameFromDate(dateStr) {
+        if (!dateStr) return '';
+        const [y, m, d] = dateStr.split('-').map(Number);
+        return dayNames[new Date(y, m - 1, d).getDay()];
+    }
+
+    function checkFriday(dateStr) {
+        if (!dateStr) return;
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dateObj = new Date(y, m - 1, d);
+        document.getElementById('isHoliday').checked = (dateObj.getDay() === 5);
+    }
+
+    window.saveOtSettings = function() {
+        const rate = Math.max(0, Number(document.getElementById('otRateInput').value) || 0);
+        const mult = Number(document.getElementById('holidayMultiplierInput').value) || 1;
+        set(settingsRef, { ratePerHour: rate, holidayMultiplier: mult })
+            .then(() => alert('✅ ওভারটাইম রেট সেভ হয়েছে!'))
+            .catch((err) => alert('❌ সমস্যা হয়েছে: ' + err.message));
+    };
+
+    function calculateRowMoney(otHours, isHoliday) {
+        const hours = Number(otHours || 0);
+        if (hours <= 0) return 0;
+        const rate = Number(otSettings.ratePerHour || 0);
+        const mult = isHoliday ? Number(otSettings.holidayMultiplier || 1) : 1;
+        return Number((hours * rate * mult).toFixed(2));
+    }
+
+    window.setDefaultShiftTimes = function() {
+        const shift = document.getElementById('shift').value;
+        const inTime = document.getElementById('inTime');
+        const outTime = document.getElementById('outTime');
+
+        if (shift === 'General') { inTime.value = '08:00'; outTime.value = '17:00'; }
+        else if (shift === 'A') { inTime.value = '06:00'; outTime.value = '14:00'; }
+        else if (shift === 'B') { inTime.value = '14:00'; outTime.value = '22:00'; }
+        else if (shift === 'C') { inTime.value = '22:00'; outTime.value = '06:00'; }
+    };
+
+    window.toggleInputs = function() {
+        const status = document.getElementById('status').value;
+        const isPresent = (status === 'Present');
+        const isLeave = (status === 'Leave');
+
+        document.getElementById('shiftGroup').style.display = isPresent ? 'flex' : 'none';
+        document.getElementById('inTimeGroup').style.display = isPresent ? 'flex' : 'none';
+        document.getElementById('outTimeGroup').style.display = isPresent ? 'flex' : 'none';
+        document.getElementById('holidayCheckGroup').style.display = isPresent ? 'flex' : 'none';
+        document.getElementById('leaveTypeGroup').style.display = isLeave ? 'flex' : 'none';
+    };
+
+    function calculateHours(shift, inTime, outTime, isHoliday) {
+        const [inH, inM] = inTime.split(':').map(Number);
+        const [outH, outM] = outTime.split(':').map(Number);
+
+        let startMinutes = inH * 60 + inM;
+        let endMinutes = outH * 60 + outM;
+
+        if (endMinutes <= startMinutes) {
+            endMinutes += 24 * 60;
+        }
+
+        const totalWorkedHours = (endMinutes - startMinutes) / 60;
+        const standardHours = (shift === 'General') ? 9 : 8;
+
+        let otHours = 0;
+        if (isHoliday) {
+            otHours = totalWorkedHours;
+        } else {
+            otHours = Math.max(0, totalWorkedHours - standardHours);
+        }
+
+        return {
+            worked: Number(totalWorkedHours.toFixed(2)),
+            ot: Number(otHours.toFixed(2))
+        };
+    }
+
+    window.resetForm = function() {
+        document.getElementById('editId').value = '';
+        document.getElementById('formTitle').innerText = '➕ নতুন ডিউটি / ছুটির এন্ট্রি দিন';
+        document.getElementById('submitBtn').innerText = '💾 সেভ করুন';
+        document.getElementById('submitBtn').className = 'btn btn-save';
+        document.getElementById('cancelEditBtn').style.display = 'none';
+        document.getElementById('status').value = 'Present';
+        document.getElementById('leaveType').value = 'SL';
+        document.getElementById('shift').value = 'General';
+        setDefaultShiftTimes();
+        toggleInputs();
+        document.getElementById('note').value = '';
+        checkFriday(document.getElementById('date').value);
+    };
+
+    window.editRecord = function(id) {
+        const rec = allRecords.find(r => r.id === id);
+        if (!rec) return;
+
+        document.getElementById('editId').value = rec.id;
+        document.getElementById('date').value = rec.date;
+        document.getElementById('status').value = rec.status;
+        toggleInputs();
+
+        if (rec.status === 'Present') {
+            document.getElementById('shift').value = rec.shift;
+            document.getElementById('inTime').value = rec.inTime;
+            document.getElementById('outTime').value = rec.outTime;
+            document.getElementById('isHoliday').checked = Boolean(rec.isHoliday);
+        } else if (rec.status === 'Leave') {
+            document.getElementById('leaveType').value = rec.leaveType || 'SL';
+        }
+
+        document.getElementById('note').value = rec.note || '';
+        document.getElementById('formTitle').innerText = '✏️ রেকর্ড আপডেট করুন';
+        document.getElementById('submitBtn').innerText = '🔄 আপডেট করুন';
+        document.getElementById('submitBtn').className = 'btn btn-update';
+        document.getElementById('cancelEditBtn').style.display = 'inline-block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    document.getElementById('dutyForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const editId = document.getElementById('editId').value;
+        const date = document.getElementById('date').value;
+        const status = document.getElementById('status').value;
+        const leaveType = document.getElementById('leaveType').value;
+        const shift = document.getElementById('shift').value;
+        const inTime = document.getElementById('inTime').value;
+        const outTime = document.getElementById('outTime').value;
+        const isHoliday = document.getElementById('isHoliday').checked;
+        const note = document.getElementById('note').value.trim();
+
+        let workedHours = 0;
+        let otHours = 0;
+
+        if (status === 'Present') {
+            const calc = calculateHours(shift, inTime, outTime, isHoliday);
+            workedHours = calc.worked;
+            otHours = calc.ot;
+        }
+
+        const record = {
+            date,
+            status,
+            leaveType: status === 'Leave' ? leaveType : '-',
+            shift: status === 'Present' ? shift : '-',
+            inTime: status === 'Present' ? inTime : '-',
+            outTime: status === 'Present' ? outTime : '-',
+            isHoliday: status === 'Present' ? isHoliday : false,
+            workedHours,
+            otHours,
+            note
+        };
+
+        if (editId) {
+            update(ref(db, `my_duty_records/${editId}`), record)
+                .then(() => {
+                    resetForm();
+                    alert('✅ রেকর্ড আপডেট হয়েছে!');
+                })
+                .catch((err) => alert('❌ সমস্যা হয়েছে: ' + err.message));
+        } else {
+            push(attendanceRef, record)
+                .then(() => {
+                    document.getElementById('note').value = '';
+                    alert('✅ সফলভাবে সেভ হয়েছে!');
+                })
+                .catch((err) => alert('❌ সমস্যা হয়েছে: ' + err.message));
+        }
+    });
+
+    onValue(settingsRef, (snapshot) => {
+        const val = snapshot.val();
+        if (val) {
+            otSettings = {
+                ratePerHour: Number(val.ratePerHour || 0),
+                holidayMultiplier: Number(val.holidayMultiplier || 1)
+            };
+            document.getElementById('otRateInput').value = otSettings.ratePerHour;
+            document.getElementById('holidayMultiplierInput').value = String(otSettings.holidayMultiplier);
+            renderDashboard();
+        }
+    });
+
+    onValue(attendanceRef, (snapshot) => {
+        document.getElementById('dbStatus').innerText = '🟢 Firebase কানেক্টেড';
+        allRecords = [];
+        snapshot.forEach((childSnapshot) => {
+            allRecords.push({
+                id: childSnapshot.key,
+                ...childSnapshot.val()
+            });
+        });
+        allRecords.sort((a, b) => new Date(b.date) - new Date(a.date));
+        renderDashboard();
+    }, () => {
+        document.getElementById('dbStatus').innerText = '🔴 কানেকশন এরর';
+    });
+
+    window.deleteRecord = function(id) {
+        if (confirm('আপনি কি এই রেকর্ডটি মুছে ফেলতে চান?')) {
+            remove(ref(db, `my_duty_records/${id}`));
+        }
+    };
+
+    window.setLeaveFilter = function(type) {
+        currentLeaveFilter = type;
+        ['ALL', 'SL', 'CL', 'EL'].forEach(t => {
+            const btn = document.getElementById(`filter-${t}`);
+            btn.className = 'pill-btn';
+            if (t === type) {
+                btn.classList.add(t === 'ALL' ? 'active-all' : `active-${t.toLowerCase()}`);
+            }
+        });
+        renderLeaveDatesList();
+    };
+
+    function renderLeaveDatesList() {
+        const container = document.getElementById('leaveDatesContainer');
+        container.innerHTML = '';
+
+        const leavesOnly = allRecords.filter(r => {
+            if (r.status !== 'Leave') return false;
+            if (currentLeaveFilter !== 'ALL' && r.leaveType !== currentLeaveFilter) return false;
+            return true;
+        });
+
+        if (leavesOnly.length === 0) {
+            container.innerHTML = `<p style="color:#64748b; font-size:0.95rem;">এই ক্যাটাগরিতে এখনো কোনো ছুটির তারিখ এন্ট্রি করা হয়নি।</p>`;
+            return;
+        }
+
+        leavesOnly.forEach(r => {
+            const lt = r.leaveType || 'SL';
+            const badgeClass = lt === 'SL' ? 'badge-sl' : (lt === 'CL' ? 'badge-cl' : 'badge-el');
+            const dayName = getDayNameFromDate(r.date);
+
+            const div = document.createElement('div');
+            div.className = 'leave-date-item';
+            div.innerHTML = `
+                <div>
+                    <div class="d-main">📅 ${r.date}</div>
+                    <div class="d-sub">${dayName}</div>
+                    ${r.note ? `<div class="d-note">📝 ${r.note}</div>` : ''}
+                </div>
+                <span class="badge ${badgeClass}">${lt}</span>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function updateLeaveBalanceCards(selectedMonth) {
+        const selectedYear = selectedMonth ? selectedMonth.split('-')[0] : String(yyyy);
+        const yearLeaves = allRecords.filter(r => r.status === 'Leave' && r.date && r.date.startsWith(selectedYear));
+
+        const taken = { SL: 0, CL: 0, EL: 0 };
+        yearLeaves.forEach(r => {
+            if (taken[r.leaveType] !== undefined) {
+                taken[r.leaveType]++;
+            }
+        });
+
+        ['SL', 'CL', 'EL'].forEach(type => {
+            const quota = LEAVE_QUOTA[type];
+            const used = taken[type];
+            const remaining = Math.max(0, quota - used);
+            const pct = Math.min(100, (used / quota) * 100);
+
+            const key = type.toLowerCase();
+            document.getElementById(`${key}Taken`).innerText = `${used} দিন`;
+
+            const remEl = document.getElementById(`${key}Remaining`);
+            remEl.innerText = `${remaining} দিন`;
+            remEl.className = 'rem-val';
+            if (remaining === 0) remEl.classList.add('rem-zero');
+            else if (remaining <= 3) remEl.classList.add('rem-low');
+
+            document.getElementById(`${key}Bar`).style.width = `${pct}%`;
+        });
+    }
+
+    window.renderDashboard = function() {
+        const selectedMonth = document.getElementById('monthFilter').value;
+        updateLeaveBalanceCards(selectedMonth);
+        renderLeaveDatesList();
+
+        const tbody = document.getElementById('recordsBody');
+        tbody.innerHTML = '';
+
+        let dutyDays = 0;
+        let totalOT = 0;
+        let holidayOT = 0;
+        let totalOTMoney = 0;
+        let monthLeavesTaken = 0;
+
+        const filtered = allRecords.filter(r => r.date && r.date.startsWith(selectedMonth));
+
+        filtered.forEach(r => {
+            const rowOt = Number(r.otHours || 0);
+            const rowMoney = (r.status === 'Present') ? calculateRowMoney(rowOt, Boolean(r.isHoliday)) : 0;
+
+            if (r.status === 'Present') {
+                dutyDays++;
+                totalOT += rowOt;
+                totalOTMoney += rowMoney;
+                if (r.isHoliday) {
+                    holidayOT += rowOt;
+                }
+            } else if (r.status === 'Leave') {
+                monthLeavesTaken++;
+            }
+
+            const dayName = getDayNameFromDate(r.date);
+
+            let badgeHtml = '';
+            if (r.status === 'Present') {
+                badgeHtml = r.isHoliday
+                    ? `<span class="badge badge-holiday">${r.shift} (ছুটির দিন)</span>`
+                    : `<span class="badge badge-duty">${r.shift} Shift</span>`;
+            } else if (r.status === 'Leave') {
+                const lt = r.leaveType || 'Leave';
+                const ltClass = lt === 'SL' ? 'badge-sl' : (lt === 'CL' ? 'badge-cl' : 'badge-el');
+                badgeHtml = `<span class="badge ${ltClass}">ছুটি (${lt})</span>`;
+            } else {
+                badgeHtml = `<span class="badge badge-off">সাপ্তাহিক ছুটি</span>`;
+            }
+
+            const outLabel = (r.shift === 'C' && r.status === 'Present') ? `${r.outTime} (পরদিন)` : r.outTime;
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${r.date}</strong><br><small style="color:#64748b;">${dayName}</small></td>
+                <td>${badgeHtml}</td>
+                <td>${r.status === 'Present' ? `${r.inTime} - ${outLabel}` : '-'}</td>
+                <td>${r.status === 'Present' ? `${r.workedHours} ঘণ্টা` : '-'}</td>
+                <td style="color: ${rowOt > 0 ? '#16a34a' : '#64748b'}; font-weight: 700;">
+                    ${rowOt > 0 ? `+${rowOt} ঘণ্টা` : '0'}
+                </td>
+                <td style="color: ${rowMoney > 0 ? '#059669' : '#64748b'}; font-weight: 700;">
+                    ${rowMoney > 0 ? `৳ ${Number(rowMoney.toFixed(2))}` : '৳ 0'}
+                </td>
+                <td>${r.note || '-'}</td>
+                <td class="no-print">
+                    <div class="action-btns">
+                        <button class="btn btn-edit" onclick="editRecord('${r.id}')">এডিট</button>
+                        <button class="btn btn-danger" onclick="deleteRecord('${r.id}')">মুছুন</button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        document.getElementById('totalDutyDays').innerText = `${dutyDays} দিন`;
+        document.getElementById('totalOT').innerText = `${Number(totalOT.toFixed(2))} ঘণ্টা`;
+        document.getElementById('holidayOTSub').innerText = `শুক্রবার/সরকারি ছুটি: ${Number(holidayOT.toFixed(2))} ঘণ্টা`;
+        document.getElementById('totalOTMoney').innerText = `৳ ${Number(totalOTMoney.toFixed(2))}`;
+        document.getElementById('otRateDisplay').innerText = `রেট: ৳ ${otSettings.ratePerHour} / ঘণ্টা (ছুটি ${otSettings.holidayMultiplier}x)`;
+        document.getElementById('totalLeavesTaken').innerText = `${monthLeavesTaken} দিন`;
+    };
+</script>
+
+</body>
+</html>

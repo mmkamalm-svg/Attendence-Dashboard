@@ -281,12 +281,18 @@
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
         }
 
-        .btn:hover {
+        .btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn:hover:not(:disabled) {
             transform: translateY(-1px);
             filter: brightness(1.06);
         }
 
-        .btn:active {
+        .btn:active:not(:disabled) {
             transform: translateY(0);
         }
 
@@ -402,12 +408,11 @@
         <div>
             <h1>📊 ডিউটি, হাজিরা, ছুটি ও ওভারটাইম ড্যাশবোর্ড</h1>
             <p style="font-size: 0.95rem; font-weight: 600; opacity: 0.95;">MD MUSTAFA KAMAL</p>
-            <p style="font-size: 0.9rem; opacity: 0.9;">ব্যক্তিগত শিফট (General, A, B, C), SL/CL/EL ছুটি ও ওভারটাইম ঘণ্টা + টাকা ট্র্যাকার</p>
+            <p style="font-size: 0.88rem; opacity: 0.85;">ব্যক্তিগত শিফট (General, A, B, C), SL/CL/EL ছুটি ও ওভারটাইম ঘণ্টা + টাকা ট্র্যাকার</p>
         </div>
         <div class="status-badge" id="dbStatus">🔄 ডাটাবেস কানেক্ট হচ্ছে...</div>
     </header>
 
-    <!-- Duty & OT Summary -->
     <div class="section-label">⏱️ মাসিক ডিউটি ও ওভারটাইম সামারি</div>
     <div class="summary-grid">
         <div class="card">
@@ -430,7 +435,6 @@
         </div>
     </div>
 
-    <!-- OT Rate Settings -->
     <div class="panel no-print">
         <h2>💰 ওভারটাইম রেট সেটিংস (টাকার হিসাব)</h2>
         <div class="form-grid">
@@ -452,7 +456,6 @@
         </div>
     </div>
 
-    <!-- Leave Balance Cards (SL, CL, EL) -->
     <div class="section-label">🏖️ বার্ষিক ছুটির হিসাব (কতদিন কাটিয়েছেন ও কতদিন বাকি আছে)</div>
     <div class="leave-grid">
         <div class="leave-card sl">
@@ -516,7 +519,6 @@
         </div>
     </div>
 
-    <!-- All Leave Dates in One Place -->
     <div class="panel">
         <div class="table-header">
             <h2 style="margin:0; padding:0; border:none;">📌 কোন তারিখে কোন ছুটি কাটিয়েছেন (এক নজরে)</h2>
@@ -530,7 +532,6 @@
         <div id="leaveDatesContainer" class="leave-history-grid"></div>
     </div>
 
-    <!-- Data Entry Form -->
     <div class="panel no-print">
         <h2 id="formTitle">➕ নতুন ডিউটি / ছুটির এন্ট্রি দিন</h2>
         <form id="dutyForm">
@@ -597,7 +598,6 @@
         </form>
     </div>
 
-    <!-- Records Table -->
     <div class="panel">
         <div class="table-header">
             <h2>📋 মাসিক হাজিরা, ছুটি ও ওভারটাইম রিপোর্ট</h2>
@@ -653,6 +653,7 @@
     let allRecords = [];
     let currentLeaveFilter = 'ALL';
     let otSettings = { ratePerHour: 0, holidayMultiplier: 1 };
+    let isSaving = false;
 
     const today = new Date();
     const yyyy = today.getFullYear();
@@ -789,6 +790,7 @@
 
     document.getElementById('dutyForm').addEventListener('submit', (e) => {
         e.preventDefault();
+        if (isSaving) return;
 
         const editId = document.getElementById('editId').value;
         const date = document.getElementById('date').value;
@@ -799,6 +801,20 @@
         const outTime = document.getElementById('outTime').value;
         const isHoliday = document.getElementById('isHoliday').checked;
         const note = document.getElementById('note').value.trim();
+
+        // নতুন এন্ট্রি করার সময় একই তারিখে আগে থেকে কোনো রেকর্ড আছে কি না যাচাই
+        if (!editId) {
+            const existingSameDate = allRecords.find(r => r.date === date);
+            if (existingSameDate) {
+                const shouldUpdate = confirm(
+                    `⚠️ ${date} তারিখে আগে থেকেই একটি রেকর্ড (${existingSameDate.status}${existingSameDate.shift && existingSameDate.shift !== '-' ? ' - ' + existingSameDate.shift : ''}) সেভ করা আছে!\n\nনতুন ডুপ্লিকেট না বানিয়ে কি আগের রেকর্ডটিই আপডেট করতে চান?`
+                );
+                if (shouldUpdate) {
+                    editRecord(existingSameDate.id);
+                    return;
+                }
+            }
+        }
 
         let workedHours = 0;
         let otHours = 0;
@@ -822,21 +838,29 @@
             note
         };
 
-        if (editId) {
-            update(ref(db, `my_duty_records/${editId}`), record)
-                .then(() => {
+        const submitBtn = document.getElementById('submitBtn');
+        isSaving = true;
+        submitBtn.disabled = true;
+
+        const actionPromise = editId
+            ? update(ref(db, `my_duty_records/${editId}`), record)
+            : push(attendanceRef, record);
+
+        actionPromise
+            .then(() => {
+                if (editId) {
                     resetForm();
                     alert('✅ রেকর্ড আপডেট হয়েছে!');
-                })
-                .catch((err) => alert('❌ সমস্যা হয়েছে: ' + err.message));
-        } else {
-            push(attendanceRef, record)
-                .then(() => {
+                } else {
                     document.getElementById('note').value = '';
                     alert('✅ সফলভাবে সেভ হয়েছে!');
-                })
-                .catch((err) => alert('❌ সমস্যা হয়েছে: ' + err.message));
-        }
+                }
+            })
+            .catch((err) => alert('❌ সমস্যা হয়েছে: ' + err.message))
+            .finally(() => {
+                isSaving = false;
+                submitBtn.disabled = false;
+            });
     });
 
     onValue(settingsRef, (snapshot) => {

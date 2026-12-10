@@ -563,7 +563,7 @@
                 <div class="form-group" id="shiftGroup">
                     <label for="shift">ডিউটি শিফট</label>
                     <select id="shift" onchange="setDefaultShiftTimes()">
-                        <option value="General">General (8 AM - 5 PM)</option>
+                        <option value="General">General (8 AM - 5 PM / 8 ঘন্টা)</option>
                         <option value="A">A Shift (6 AM - 2 PM)</option>
                         <option value="B">B Shift (2 PM - 10 PM)</option>
                         <option value="C">C Shift (10 PM - Next Day 6 AM)</option>
@@ -731,18 +731,27 @@
             endMinutes += 24 * 60;
         }
 
-        const totalWorkedHours = (endMinutes - startMinutes) / 60;
-        const standardHours = (shift === 'General') ? 9 : 8;
+        const rawSpanHours = (endMinutes - startMinutes) / 60;
+
+        // General Shift (8 AM - 5 PM) এ ১ ঘণ্টা লাঞ্চ/বিরতি বাদ দিয়ে প্রকৃত ডিউটি ৮ ঘণ্টা
+        let netWorkedHours = rawSpanHours;
+        if (shift === 'General' && rawSpanHours > 6) {
+            netWorkedHours = Math.max(0, rawSpanHours - 1);
+        }
+
+        const standardHours = 8;
 
         let otHours = 0;
         if (isHoliday) {
-            otHours = totalWorkedHours;
+            // শুক্রবার বা সরকারি ছুটিতে General Shift হলে ৮ ঘণ্টা (অতিরিক্ত থাকলে তা-ও যোগ হবে)
+            otHours = netWorkedHours;
         } else {
-            otHours = Math.max(0, totalWorkedHours - standardHours);
+            // সাধারণ দিনে ৮ ঘণ্টার অতিরিক্ত সময় ওভারটাইম
+            otHours = Math.max(0, netWorkedHours - standardHours);
         }
 
         return {
-            worked: Number(totalWorkedHours.toFixed(2)),
+            worked: Number(netWorkedHours.toFixed(2)),
             ot: Number(otHours.toFixed(2))
         };
     }
@@ -802,7 +811,6 @@
         const isHoliday = document.getElementById('isHoliday').checked;
         const note = document.getElementById('note').value.trim();
 
-        // নতুন এন্ট্রি করার সময় একই তারিখে আগে থেকে কোনো রেকর্ড আছে কি না যাচাই
         if (!editId) {
             const existingSameDate = allRecords.find(r => r.date === date);
             if (existingSameDate) {

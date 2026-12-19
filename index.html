@@ -35,7 +35,7 @@
         }
 
         .container {
-            max-width: 1180px;
+            max-width: 1220px;
             margin: 0 auto;
         }
 
@@ -117,7 +117,7 @@
 
         .leave-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
             gap: 16px;
             margin-bottom: 22px;
         }
@@ -133,27 +133,30 @@
         .leave-card.sl { border-top-color: #e11d48; }
         .leave-card.cl { border-top-color: #0284c7; }
         .leave-card.el { border-top-color: #0d9488; }
+        .leave-card.ol { border-top-color: #9333ea; }
 
         .leave-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             margin-bottom: 12px;
+            gap: 8px;
         }
 
         .leave-header h3 {
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             font-weight: 700;
             color: var(--primary);
         }
 
         .leave-quota {
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             font-weight: 700;
             padding: 3px 10px;
             border-radius: 20px;
             background: #f1f5f9;
             color: #334155;
+            white-space: nowrap;
         }
 
         .leave-stats {
@@ -203,6 +206,7 @@
         .sl .progress-fill { background: linear-gradient(90deg, #fb7185, #e11d48); }
         .cl .progress-fill { background: linear-gradient(90deg, #38bdf8, #0284c7); }
         .el .progress-fill { background: linear-gradient(90deg, #2dd4bf, #0d9488); }
+        .ol .progress-fill { background: linear-gradient(90deg, #c084fc, #9333ea); }
 
         .panel {
             background: var(--card);
@@ -326,6 +330,7 @@
         .pill-btn.active-sl { background: linear-gradient(135deg, #fb7185, #e11d48); color: #fff; border-color: transparent; }
         .pill-btn.active-cl { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff; border-color: transparent; }
         .pill-btn.active-el { background: linear-gradient(135deg, #2dd4bf, #0d9488); color: #fff; border-color: transparent; }
+        .pill-btn.active-ol { background: linear-gradient(135deg, #c084fc, #9333ea); color: #fff; border-color: transparent; }
 
         .leave-history-grid {
             display: grid;
@@ -390,6 +395,7 @@
         .badge-sl { background: #ffe4e6; color: #be123c; }
         .badge-cl { background: #e0f2fe; color: #0369a1; }
         .badge-el { background: #ccfbf1; color: #0f766e; }
+        .badge-ol { background: #f3e8ff; color: #6b21a8; }
         .badge-off { background: #e2e8f0; color: #334155; }
 
         .action-btns { display: flex; gap: 7px; }
@@ -408,7 +414,7 @@
         <div>
             <h1>📊 ডিউটি, হাজিরা, ছুটি ও ওভারটাইম ড্যাশবোর্ড</h1>
             <p style="font-size: 0.95rem; font-weight: 600; opacity: 0.95;">MD MUSTAFA KAMAL</p>
-            <p style="font-size: 0.88rem; opacity: 0.85;">ব্যক্তিগত শিফট (General, A, B, C), SL/CL/EL ছুটি ও ওভারটাইম ঘণ্টা + টাকা ট্র্যাকার</p>
+            <p style="font-size: 0.88rem; opacity: 0.85;">ব্যক্তিগত শিফট (General, A, B, C), SL/CL/EL/OL ছুটি ও ওভারটাইম ঘণ্টা + টাকা ট্র্যাকার</p>
         </div>
         <div class="status-badge" id="dbStatus">🔄 ডাটাবেস কানেক্ট হচ্ছে...</div>
     </header>
@@ -430,7 +436,7 @@
             <div class="sub-value" id="otRateDisplay">রেট: ৳ 0 / ঘণ্টা</div>
         </div>
         <div class="card leave-total">
-            <h3>মাসের মোট ছুটি (SL+CL+EL)</h3>
+            <h3>মাসের মোট ছুটি (SL+CL+EL+OL)</h3>
             <div class="value" id="totalLeavesTaken">0 দিন</div>
         </div>
     </div>
@@ -517,6 +523,26 @@
                 <div class="progress-fill" id="elBar" style="width: 0%;"></div>
             </div>
         </div>
+
+        <div class="leave-card ol">
+            <div class="leave-header">
+                <h3>🏛️ সরকারি ঐচ্ছিক ছুটি (OL)</h3>
+                <span class="leave-quota" id="olQuotaBadge">মোট: ৩ দিন</span>
+            </div>
+            <div class="leave-stats">
+                <div class="stat-box">
+                    <span>কাটিয়েছেন</span>
+                    <strong class="taken-val" id="olTaken">0 দিন</strong>
+                </div>
+                <div class="stat-box">
+                    <span>বাকি আছে</span>
+                    <strong class="rem-val" id="olRemaining">3 দিন</strong>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="olBar" style="width: 0%;"></div>
+            </div>
+        </div>
     </div>
 
     <div class="panel">
@@ -527,6 +553,7 @@
                 <button type="button" class="pill-btn" id="filter-SL" onclick="setLeaveFilter('SL')">SL</button>
                 <button type="button" class="pill-btn" id="filter-CL" onclick="setLeaveFilter('CL')">CL</button>
                 <button type="button" class="pill-btn" id="filter-EL" onclick="setLeaveFilter('EL')">EL</button>
+                <button type="button" class="pill-btn" id="filter-OL" onclick="setLeaveFilter('OL')">সরকারি ঐচ্ছিক (OL)</button>
             </div>
         </div>
         <div id="leaveDatesContainer" class="leave-history-grid"></div>
@@ -557,6 +584,7 @@
                         <option value="SL">SL - Sick Leave (১২ দিন)</option>
                         <option value="CL">CL - Casual Leave (১২ দিন)</option>
                         <option value="EL">EL - Earned Leave (১৮ দিন)</option>
+                        <option value="OL">OL - সরকারি ঐচ্ছিক ছুটি</option>
                     </select>
                 </div>
 
@@ -587,7 +615,7 @@
 
                 <div class="form-group">
                     <label for="note">মন্তব্য (ঐচ্ছিক)</label>
-                    <input type="text" id="note" placeholder="যেমন: জ্বর / ব্যক্তিগত কাজ / ভ্রমণ">
+                    <input type="text" id="note" placeholder="যেমন: জ্বর / ঐচ্ছিক ছুটি / ভ্রমণ">
                 </div>
             </div>
 
@@ -642,7 +670,7 @@
         measurementId: "G-NNTLY6STBD"
     };
 
-    const LEAVE_QUOTA = { SL: 12, CL: 12, EL: 18 };
+    const LEAVE_QUOTA = { SL: 12, CL: 12, EL: 18, OL: 3 };
     const dayNames = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
 
     const app = initializeApp(firebaseConfig);
@@ -662,6 +690,7 @@
 
     document.getElementById('date').value = `${yyyy}-${mm}-${dd}`;
     document.getElementById('monthFilter').value = `${yyyy}-${mm}`;
+    document.getElementById('olQuotaBadge').innerText = `মোট: ${LEAVE_QUOTA.OL} দিন`;
     checkFriday(`${yyyy}-${mm}-${dd}`);
 
     document.getElementById('date').addEventListener('change', (e) => {
@@ -733,7 +762,6 @@
 
         const rawSpanHours = (endMinutes - startMinutes) / 60;
 
-        // General Shift (8 AM - 5 PM) এ ১ ঘণ্টা লাঞ্চ/বিরতি বাদ দিয়ে প্রকৃত ডিউটি ৮ ঘণ্টা
         let netWorkedHours = rawSpanHours;
         if (shift === 'General' && rawSpanHours > 6) {
             netWorkedHours = Math.max(0, rawSpanHours - 1);
@@ -743,10 +771,8 @@
 
         let otHours = 0;
         if (isHoliday) {
-            // শুক্রবার বা সরকারি ছুটিতে General Shift হলে ৮ ঘণ্টা (অতিরিক্ত থাকলে তা-ও যোগ হবে)
             otHours = netWorkedHours;
         } else {
-            // সাধারণ দিনে ৮ ঘণ্টার অতিরিক্ত সময় ওভারটাইম
             otHours = Math.max(0, netWorkedHours - standardHours);
         }
 
@@ -907,7 +933,7 @@
 
     window.setLeaveFilter = function(type) {
         currentLeaveFilter = type;
-        ['ALL', 'SL', 'CL', 'EL'].forEach(t => {
+        ['ALL', 'SL', 'CL', 'EL', 'OL'].forEach(t => {
             const btn = document.getElementById(`filter-${t}`);
             btn.className = 'pill-btn';
             if (t === type) {
@@ -916,6 +942,14 @@
         });
         renderLeaveDatesList();
     };
+
+    function getLeaveBadgeClass(lt) {
+        if (lt === 'SL') return 'badge-sl';
+        if (lt === 'CL') return 'badge-cl';
+        if (lt === 'EL') return 'badge-el';
+        if (lt === 'OL') return 'badge-ol';
+        return 'badge-off';
+    }
 
     function renderLeaveDatesList() {
         const container = document.getElementById('leaveDatesContainer');
@@ -934,7 +968,7 @@
 
         leavesOnly.forEach(r => {
             const lt = r.leaveType || 'SL';
-            const badgeClass = lt === 'SL' ? 'badge-sl' : (lt === 'CL' ? 'badge-cl' : 'badge-el');
+            const badgeClass = getLeaveBadgeClass(lt);
             const dayName = getDayNameFromDate(r.date);
 
             const div = document.createElement('div');
@@ -945,7 +979,7 @@
                     <div class="d-sub">${dayName}</div>
                     ${r.note ? `<div class="d-note">📝 ${r.note}</div>` : ''}
                 </div>
-                <span class="badge ${badgeClass}">${lt}</span>
+                <span class="badge ${badgeClass}">${lt === 'OL' ? 'OL (ঐচ্ছিক)' : lt}</span>
             `;
             container.appendChild(div);
         });
@@ -955,14 +989,14 @@
         const selectedYear = selectedMonth ? selectedMonth.split('-')[0] : String(yyyy);
         const yearLeaves = allRecords.filter(r => r.status === 'Leave' && r.date && r.date.startsWith(selectedYear));
 
-        const taken = { SL: 0, CL: 0, EL: 0 };
+        const taken = { SL: 0, CL: 0, EL: 0, OL: 0 };
         yearLeaves.forEach(r => {
             if (taken[r.leaveType] !== undefined) {
                 taken[r.leaveType]++;
             }
         });
 
-        ['SL', 'CL', 'EL'].forEach(type => {
+        ['SL', 'CL', 'EL', 'OL'].forEach(type => {
             const quota = LEAVE_QUOTA[type];
             const used = taken[type];
             const remaining = Math.max(0, quota - used);
@@ -975,7 +1009,7 @@
             remEl.innerText = `${remaining} দিন`;
             remEl.className = 'rem-val';
             if (remaining === 0) remEl.classList.add('rem-zero');
-            else if (remaining <= 3) remEl.classList.add('rem-low');
+            else if (remaining <= 2) remEl.classList.add('rem-low');
 
             document.getElementById(`${key}Bar`).style.width = `${pct}%`;
         });
@@ -1021,8 +1055,7 @@
                     : `<span class="badge badge-duty">${r.shift} Shift</span>`;
             } else if (r.status === 'Leave') {
                 const lt = r.leaveType || 'Leave';
-                const ltClass = lt === 'SL' ? 'badge-sl' : (lt === 'CL' ? 'badge-cl' : 'badge-el');
-                badgeHtml = `<span class="badge ${ltClass}">ছুটি (${lt})</span>`;
+                badgeHtml = `<span class="badge ${getLeaveBadgeClass(lt)}">ছুটি (${lt === 'OL' ? 'OL ঐচ্ছিক' : lt})</span>`;
             } else {
                 badgeHtml = `<span class="badge badge-off">সাপ্তাহিক ছুটি</span>`;
             }

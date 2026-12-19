@@ -166,6 +166,10 @@
             margin-bottom: 12px;
         }
 
+        .leave-stats.single-col {
+            grid-template-columns: 1fr;
+        }
+
         .stat-box {
             padding: 10px 12px;
             border-radius: 10px;
@@ -186,6 +190,7 @@
         }
 
         .taken-val { color: #dc2626; }
+        .ol-taken-val { color: #7e22ce; }
         .rem-val { color: #16a34a; }
         .rem-low { color: #d97706; }
         .rem-zero { color: #dc2626; }
@@ -206,7 +211,6 @@
         .sl .progress-fill { background: linear-gradient(90deg, #fb7185, #e11d48); }
         .cl .progress-fill { background: linear-gradient(90deg, #38bdf8, #0284c7); }
         .el .progress-fill { background: linear-gradient(90deg, #2dd4bf, #0d9488); }
-        .ol .progress-fill { background: linear-gradient(90deg, #c084fc, #9333ea); }
 
         .panel {
             background: var(--card);
@@ -462,7 +466,7 @@
         </div>
     </div>
 
-    <div class="section-label">🏖️ বার্ষিক ছুটির হিসাব (কতদিন কাটিয়েছেন ও কতদিন বাকি আছে)</div>
+    <div class="section-label">🏖️ বার্ষিক ছুটির হিসাব</div>
     <div class="leave-grid">
         <div class="leave-card sl">
             <div class="leave-header">
@@ -527,21 +531,15 @@
         <div class="leave-card ol">
             <div class="leave-header">
                 <h3>🏛️ সরকারি ঐচ্ছিক ছুটি (OL)</h3>
-                <span class="leave-quota" id="olQuotaBadge">মোট: ৩ দিন</span>
+                <span class="leave-quota">নির্দিষ্ট কোটা নেই</span>
             </div>
-            <div class="leave-stats">
+            <div class="leave-stats single-col">
                 <div class="stat-box">
-                    <span>কাটিয়েছেন</span>
-                    <strong class="taken-val" id="olTaken">0 দিন</strong>
-                </div>
-                <div class="stat-box">
-                    <span>বাকি আছে</span>
-                    <strong class="rem-val" id="olRemaining">3 দিন</strong>
+                    <span>এ বছর পালিত মোট ছুটি</span>
+                    <strong class="ol-taken-val" id="olTaken">0 দিন</strong>
                 </div>
             </div>
-            <div class="progress-bar">
-                <div class="progress-fill" id="olBar" style="width: 0%;"></div>
-            </div>
+            <p style="font-size:0.82rem; color:var(--muted);">ঘোষণা অনুযায়ী পালন করা ছুটিগুলো এখানে যোগ হয়।</p>
         </div>
     </div>
 
@@ -670,7 +668,7 @@
         measurementId: "G-NNTLY6STBD"
     };
 
-    const LEAVE_QUOTA = { SL: 12, CL: 12, EL: 18, OL: 3 };
+    const LEAVE_QUOTA = { SL: 12, CL: 12, EL: 18 };
     const dayNames = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
 
     const app = initializeApp(firebaseConfig);
@@ -690,7 +688,6 @@
 
     document.getElementById('date').value = `${yyyy}-${mm}-${dd}`;
     document.getElementById('monthFilter').value = `${yyyy}-${mm}`;
-    document.getElementById('olQuotaBadge').innerText = `মোট: ${LEAVE_QUOTA.OL} দিন`;
     checkFriday(`${yyyy}-${mm}-${dd}`);
 
     document.getElementById('date').addEventListener('change', (e) => {
@@ -996,7 +993,7 @@
             }
         });
 
-        ['SL', 'CL', 'EL', 'OL'].forEach(type => {
+        ['SL', 'CL', 'EL'].forEach(type => {
             const quota = LEAVE_QUOTA[type];
             const used = taken[type];
             const remaining = Math.max(0, quota - used);
@@ -1009,10 +1006,12 @@
             remEl.innerText = `${remaining} দিন`;
             remEl.className = 'rem-val';
             if (remaining === 0) remEl.classList.add('rem-zero');
-            else if (remaining <= 2) remEl.classList.add('rem-low');
+            else if (remaining <= 3) remEl.classList.add('rem-low');
 
             document.getElementById(`${key}Bar`).style.width = `${pct}%`;
         });
+
+        document.getElementById('olTaken').innerText = `${taken.OL} দিন`;
     }
 
     window.renderDashboard = function() {
